@@ -1,3 +1,4 @@
+// Adapted from shadcn/ui. Copyright (c) 2023 shadcn. MIT license.
 import * as React from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from './cn'

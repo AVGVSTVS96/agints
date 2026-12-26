@@ -66,6 +66,8 @@ Use `npm run dev` for development. Run `npm test` for server tests and `npm run 
 
 ## Credits
 
-Built with [Vercel Board](https://github.com/vercel/board), [just-bash](https://github.com/vercel-labs/just-bash), React, Radix, Tailwind and Geist. The button and class helper are adapted from [shadcn/ui](https://github.com/shadcn-ui/ui/blob/main/LICENSE.md). The portraits use [DiceBear Pixel Art](https://www.dicebear.com/styles/pixel-art/). The wordmark uses [Jersey 10](https://fonts.google.com/specimen/Jersey+10). The game uses pre-rendered text from [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/).
+Built with [Vercel Board](https://github.com/vercel/board), [just-bash](https://github.com/vercel-labs/just-bash), React, Radix, Tailwind and Geist. The portraits use [DiceBear Pixel Art](https://www.dicebear.com/styles/pixel-art/). The wordmark uses [Jersey 10](https://fonts.google.com/specimen/Jersey+10). The game uses pre-rendered text from [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/).
+
+The [button](src/button.tsx) and [class helper](src/cn.ts) are adapted from [shadcn/ui](https://github.com/shadcn-ui/ui/blob/main/LICENSE.md) under the MIT license. Copyright (c) 2023 shadcn.
 
 [MIT License](LICENSE)
