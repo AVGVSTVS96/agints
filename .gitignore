@@ -1,0 +1,15 @@
+node_modules
+dist
+/artifacts/
+.data
+.agints
+.env*
+!.env.example
+*.sqlite*
+*.db
+*.db-*
+visitors.json
+__pycache__/
+.ruff_cache/
+*.log
+.DS_Store

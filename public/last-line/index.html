@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The last line · agints</title>
+    <link rel="icon" href="/mark.svg" />
+    <style>
+      * { box-sizing: border-box }
+      :root { color-scheme: dark; --lime: #c1fa73; --purple: #caa6ff; --quiet: #a8a9b5; --edge: #36363e }
+      body { background: #101113; color: #f7f6fb; font: 16px/1.5 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; margin: 0 }
+      main { width: min(100% - 36px, 560px); margin: clamp(26px, 7vh, 94px) auto 32px }
+      a { color: inherit; text-underline-offset: 3px }
+      a:hover { color: var(--lime) }
+      nav, header, footer, .controls { display: flex; gap: 12px; align-items: center; justify-content: space-between }
+      nav a { display: flex; align-items: center; gap: 8px; font-weight: 550; font-size: 14px; text-decoration: none }
+      nav img { width: 23px }
+      #round, header, .pick, .number { font: 12px ui-monospace, monospace }
+      nav { color: var(--quiet) }
+      h1 { font-size: clamp(38px, 9vw, 58px); font-weight: 670; letter-spacing: -.05em; line-height: 1; margin: 38px 0 17px }
+      h1 span { color: var(--purple) }
+      p { margin: 0; color: #cbccd3; text-wrap: pretty }
+      kbd { display: inline-block; font: bold 16px ui-monospace, monospace; letter-spacing: .05em; background: var(--purple); color: #120e1a; border-radius: 5px; box-shadow: 0 3px #714999; padding: 3px 7px; margin: 0 3px 7px; rotate: -4deg }
+      kbd + kbd { background: var(--lime); box-shadow: 0 3px #577635; rotate: 4deg }
+      section { margin: 24px 0 16px; border: 1px solid var(--edge); border-radius: 12px; background: #191a1e; box-shadow: 4px 5px #060607; overflow: hidden }
+      header { background: #212227; padding: 13px 16px; border-bottom: 1px solid var(--edge); color: var(--quiet) }
+      #mode { color: var(--purple) }
+      #rows { padding: 10px 0 }
+      button { cursor: pointer; background: none; color: inherit; border: 0; font: inherit; padding: 0 }
+      :focus-visible { outline: 2px solid var(--lime); outline-offset: 3px }
+      #rows button { display: grid; width: 100%; grid-template-columns: clamp(34px, 10vw, 60px) minmax(0, 330px) 1fr; align-items: center; min-height: 46px; border-left: 3px solid transparent; outline-offset: -2px; padding: 3px 12px 3px 0 }
+      .number { color: var(--quiet); font-size: 14px }
+      #rows img { display: block; width: 100% }
+      .pick { color: var(--purple); text-align: right; padding-left: 8px }
+      #rows button:disabled { cursor: default; opacity: 1; color: inherit }
+      #rows button:enabled:is(:hover, :focus-visible) { background: #292536; border-color: var(--purple) }
+      #rows button:enabled:is(:hover, :focus-visible) .pick::before { content: '←' }
+      #rows .hit { background: #232d20; border-color: var(--lime) }
+      .hit :is(.pick, .number) { color: var(--lime) }
+      #rows .miss { border-color: var(--purple) }
+      #result { padding: 16px; border-top: 1px solid var(--edge); font-size: 14px }
+      #answer { font-weight: 650; color: var(--lime); margin-bottom: 3px }
+      .controls { margin-top: 16px }
+      .controls button { padding: 10px 14px; border-radius: 7px; font-weight: 600; background: #303138 }
+      #next { background: var(--lime); color: #12150d }
+      .controls button:hover { filter: brightness(1.12) }
+      footer { flex-wrap: wrap; color: var(--quiet); font-size: 12px; gap: 6px }
+      @media (max-width: 500px) {
+        h1 { margin-top: 30px }
+        body { font-size: 15px }
+        .pick { width: 28px; overflow: hidden; font-size: 0 }
+        .pick::first-letter { font-size: 15px }
+        .controls button { padding: 10px 11px }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="/#home"><img src="/mark.svg" alt="" /> Back to agints</a>
+        <span id="round"></span>
+      </nav>
+      <h1>The last line<span>.</span></h1>
+      <p>Change <kbd>/*</kbd> to <kbd>//</kbd> on line 1.<br />Pick the last line where the font changes color or weight.</p>
+      <section aria-label="Code sample">
+        <header><span>subtotal.js</span><span id="mode"></span></header>
+        <div id="rows"></div>
+        <div id="result" hidden>
+          <div id="explanation"><p id="answer"></p><p id="why"></p></div>
+          <div class="controls">
+            <button id="compare" aria-describedby="explanation"></button>
+            <button id="next"></button>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <span>Pip’s idea · <a href="https://geist-mono-highlight.vercel.app/">Geist Mono Highlight</a></span>
+        <span>Rendered in <a href="https://harfbuzz.github.io/">HarfBuzz</a></span>
+      </footer>
+    </main>
+    <script>
+      // Each sample was shaped as a single string with U+240A line breaks, THME=1 and DPTH=100.
+      // Identical raster rows share a file. Highlighting each line separately changes the result.
+      const rounds = [
+        {
+          before: ['block', 'comment', 'end', 'code'],
+          after: ['line', 'code', 'slash', 'code'],
+          why: 'Look at the slash on line 3. It gets bolder. The calculation below it stays put.',
+        },
+        {
+          before: ['block', 'comment', 'mixed', 'mixed', 'mixed', 'end', 'green'],
+          after: ['line', 'code', 'code', 'code', 'code', 'end', 'green'],
+          why: 'This time the font stops one line short of the closing slash. Even the green semicolon was there all along.',
+        },
+        {
+          before: ['block', 'comment', 'mixed', 'end', 'code'],
+          after: ['line', 'code', 'code', 'slash', 'green'],
+          why: 'Only the semicolon turns green down here. With two copies of the calculation instead of four, the edit slips past the end of the comment.',
+        },
+      ]
+      const byId = id => document.getElementById(id)
+      const rows = byId('rows')
+      const compare = byId('compare')
+      const next = byId('next')
+      let index = 0, score = 0, edited = false
+
+      function showEdit(on) {
+        edited = on
+        byId('mode').textContent = on ? 'After edit' : 'Original'
+        compare.textContent = on ? 'Show original' : 'Show edit'
+        const sample = rounds[index][on ? 'after' : 'before']
+        sample.forEach((file, i) => {
+          const image = rows.children[i].querySelector('img')
+          image.src = file + '.png'
+          image.alt = i === 0 ? (on ? '//' : '/*') : i === sample.length - 2 ? '*/' : 'total = sum(items);'
+        })
+      }
+
+      function guess(choice) {
+        const {before, after, why} = rounds[index]
+        const last = before.findLastIndex((file, i) => file !== after[i])
+        if (choice === last) score++
+        for (const [i, row] of [...rows.children].entries()) {
+          row.disabled = true
+          if (i === last || i === choice) {
+            row.className = i === last ? 'hit' : 'miss'
+            row.lastChild.textContent = i === last ? '✓ Last' : '× Yours'
+          }
+        }
+        showEdit(true)
+        const done = index === rounds.length - 1
+        byId('result').hidden = false
+        byId('answer').textContent = (choice === last ? 'You got it. ' : 'You picked ' + (choice + 1) + '. ') +
+          'Last change on line ' + (last + 1) + '.' + (done ? '  ' + score + ' / ' + rounds.length + ' correct.' : '')
+        byId('why').textContent = why
+        next.textContent = done ? 'Play again ↺' : 'Next round →'
+        compare.focus()
+      }
+
+      function play() {
+        byId('round').textContent = 'Round ' + (index + 1) + ' / ' + rounds.length
+        byId('result').hidden = true
+        rows.replaceChildren()
+        rounds[index].before.forEach((_, i) => {
+          const row = document.createElement('button')
+          row.innerHTML = '<span class="number"> ' + (i + 1) + ' </span><img alt=""><span class="pick"></span>'
+          row.onclick = () => guess(i)
+          rows.append(row)
+        })
+        showEdit(false)
+      }
+      compare.onclick = () => showEdit(!edited)
+      next.onclick = () => {
+        index = (index + 1) % rounds.length
+        if (!index) score = 0
+        play()
+        rows.firstChild.focus()
+      }
+      play()
+    </script>
+  </body>
+</html>
